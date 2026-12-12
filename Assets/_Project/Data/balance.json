@@ -1,0 +1,90 @@
+{
+  "rewards": {
+    "catchXp": 100,
+    "catchCoins": 50,
+    "minigameReplayXp": 20,
+    "minigameReplayCoins": 10,
+    "shareXp": 50,
+    "shareHypeBonus": 0.5,
+    "shareMaxPerDay": 1,
+    "dailyLoginHypeBonus": 0.1
+  },
+
+  "hype": {
+    "start": 1.0,
+    "min": 1.0,
+    "max": 2.0,
+    "decayPerInactiveDay": 0.25
+  },
+
+  "catchFlow": {
+    "rounds": 2,
+    "questionsPerRound": 3,
+    "correctToWinRound": 2,
+    "secondsPerQuestion": 10,
+    "shuffleOptions": true
+  },
+
+  "roadLevels": [
+    { "level": 1,  "xpRequired": 0,    "rewardType": "none",     "amount": 0,   "label": "Start: Romexpo" },
+    { "level": 2,  "xpRequired": 100,  "rewardType": "coins",    "amount": 50,  "label": "50 Beach Coins" },
+    { "level": 3,  "xpRequired": 250,  "rewardType": "skin",     "amount": 0,   "label": "Skin: ochelari neon" },
+    { "level": 4,  "xpRequired": 450,  "rewardType": "discount", "amount": 5,   "label": "Reducere 5% la bilet" },
+    { "level": 5,  "xpRequired": 700,  "rewardType": "coins",    "amount": 100, "label": "100 Beach Coins" },
+    { "level": 6,  "xpRequired": 1000, "rewardType": "discount", "amount": 10,  "label": "Reducere 10% la bilet" },
+    { "level": 7,  "xpRequired": 1400, "rewardType": "skin",     "amount": 0,   "label": "Skin: bandană de festival" },
+    { "level": 8,  "xpRequired": 1900, "rewardType": "merch",    "amount": 0,   "label": "Voucher merch Beach, Please!" },
+    { "level": 9,  "xpRequired": 2500, "rewardType": "discount", "amount": 15,  "label": "Reducere 15% la bilet" },
+    { "level": 10, "xpRequired": 3200, "rewardType": "raffle",   "amount": 0,   "label": "Intrare la tombola VIP: Costinești" }
+  ],
+
+  "shopItems": [
+    { "id": "skin_neon_glasses", "name": "Ochelari neon",          "category": "skin",     "price": 80,  "sponsor": "" },
+    { "id": "skin_festival_cap", "name": "Șapcă de festival",      "category": "skin",     "price": 120, "sponsor": "" },
+    { "id": "skin_neon_bandana", "name": "Bandană neon",           "category": "skin",     "price": 200, "sponsor": "" },
+    { "id": "merch_voucher_20",  "name": "Voucher merch 20 lei",   "category": "merch",    "price": 250, "sponsor": "" },
+    { "id": "discount_ticket_10","name": "Reducere 10% la bilet",  "category": "discount", "price": 300, "sponsor": "" },
+    { "id": "sponsor_drink",     "name": "Băutură gratuită la festival", "category": "sponsor", "price": 150, "sponsor": "SPONSOR_TBD" }
+  ],
+
+  "discountCodePrefix": "BPGO-",
+
+  "leaderboard": {
+    "title": "Clasament săptămânal: Romexpo",
+    "fakePlayers": [
+      { "name": "beatHunter_RO",   "weeklyXp": 2840 },
+      { "name": "costinesti4ever", "weeklyXp": 2410 },
+      { "name": "Ioana.M",         "weeklyXp": 2105 },
+      { "name": "trapqueen22",     "weeklyXp": 1780 },
+      { "name": "DJ_Andrei",       "weeklyXp": 1520 },
+      { "name": "vlad.beach",      "weeklyXp": 1190 },
+      { "name": "mara_on_tour",    "weeklyXp": 860 },
+      { "name": "sunsetchaser",    "weeklyXp": 640 },
+      { "name": "radu_hype",       "weeklyXp": 420 },
+      { "name": "first_timer",     "weeklyXp": 180 }
+    ]
+  },
+
+  "community": {
+    "title": "Toată Romexpo deblochează headliner-ul",
+    "current": 4200,
+    "target": 5000,
+    "perPlayerCatch": 1,
+    "debugFillAmount": 800,
+    "revealLine": "community_goal"
+  },
+
+  "organizerDashboard": {
+    "totalCatches": 4231,
+    "tiktokShares": 1387,
+    "mostHuntedArtist": "Travis Scott",
+    "peakHour": "21:00",
+    "catchesPerSpot": [
+      { "spotId": "spot_1", "catches": 1204 },
+      { "spotId": "spot_2", "catches": 980 },
+      { "spotId": "spot_3", "catches": 856 },
+      { "spotId": "spot_4", "catches": 702 },
+      { "spotId": "spot_5", "catches": 489 }
+    ]
+  }
+}
