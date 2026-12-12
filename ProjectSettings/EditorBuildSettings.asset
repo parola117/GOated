@@ -6,21 +6,30 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: fa10f3143ca31e641b448e76b108e75c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Hunt.unity
+    guid: 5978530506a41f1428e2b8c46d87a3de
+  - enabled: 1
+    path: Assets/_Project/Scenes/AdminScan.unity
+    guid: b37896e2eded5b64298a8d274217d14e
+  - enabled: 0
     path: Assets/Scenes/Main Menu.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/L1_ARFoundationIntro.unity
     guid: 20298296d46e75843aa194dddab1d05a
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/L2_MeasureDistancesApp.unity
     guid: 55e8627cba9ddbf4a90aeeaa5b9ab04e
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/L3_CloudAnchors.unity
     guid: 9447f6f29217bcf4492b9e084f7a66f3
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/L4_AugmentedImages.unity
     guid: 3e571957d907f13418c15c37f50a1a8d
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/L4_AugmentedFaces.unity
     guid: cfbafad4791917a41b657db4b002a5e6
   m_configObjects:
