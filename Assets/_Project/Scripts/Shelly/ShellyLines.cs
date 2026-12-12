@@ -34,6 +34,19 @@ namespace BeachPleaseGo.Gameplay
             }
         }
 
+        /// <summary>Text (a random variant) + mood for a line id, without saying it.</summary>
+        public static bool TryGetText(string lineId, out string text, out ShellyMood mood)
+        {
+            text = null;
+            mood = ShellyMood.Normal;
+            if (string.IsNullOrEmpty(lineId)) return false;
+            if (lines == null) Load();
+            if (!lines.TryGetValue(lineId, out var line) || line.variants == null || line.variants.Length == 0) return false;
+            text = line.variants[UnityEngine.Random.Range(0, line.variants.Length)];
+            mood = ParseMood(line.mood);
+            return true;
+        }
+
         static void Load()
         {
             lines = new Dictionary<string, DialogueLine>();
