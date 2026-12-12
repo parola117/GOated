@@ -1,5 +1,7 @@
 using System;
 
+namespace BeachPleaseGo.Gameplay
+{
 // The C# classes for lyrics.json (the capture questions).
 
 [Serializable] public class LyricsFile
@@ -50,4 +52,5 @@ using System;
             return string.IsNullOrEmpty(title) ? $"<b>{line}</b>" : $"{title}\n\n<b>{line}</b>";
         }
     }
+}
 }

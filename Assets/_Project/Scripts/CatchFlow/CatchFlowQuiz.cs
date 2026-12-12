@@ -3,23 +3,24 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using BeachPleaseGo.Core;
+using BeachPleaseGo.Progression;
+using BeachPleaseGo.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// The capture challenge: silhouette → quiz round 1 → voice → quiz round 2 → name reveal.
-/// Usage (from Romeo's scene or from the test scene):
-///     CatchFlow.Begin(artist, success => { ... });
-/// The UI is built from code, as an overlay on top of the camera (it doesn't change scene, so the AR session isn't reset).
-/// </summary>
-public class CatchFlow : MonoBehaviour
+namespace BeachPleaseGo.Gameplay
 {
-    /// <summary>Line ids for Shelly (catch_start, lyric_correct, lyric_wrong, lyric_timeout, catch_success, catch_fail).</summary>
-    public static event Action<string> OnDialogueCue;
-
-    public static bool IsRunning => instance != null && instance.running;
-
-    [Header("Data: drag the files from Assets/_Project/Data")]
+/// <summary>
+/// The capture challenge (the real implementation behind Vlad's Core.CatchFlow):
+/// silhouette → quiz round 1 → voice → quiz round 2 → name reveal.
+/// It registers itself in CatchFlow.Handler, so Hunt's existing CatchFlow.Begin(...) call starts the quiz.
+/// It's created automatically at startup (no scene changes needed) and survives scene loads.
+/// The UI is a Canvas overlay on top of the AR camera (same scene, so the AR session isn't reset).
+/// </summary>
+public class CatchFlowQuiz : MonoBehaviour
+{
+    [Header("Data (optional): if empty, loaded from Resources/lyrics.json and Resources/balance.json")]
     [SerializeField] TextAsset lyricsJson;
     [SerializeField] TextAsset balanceJson;
 
@@ -31,7 +32,7 @@ public class CatchFlow : MonoBehaviour
     [SerializeField] AudioClip sfxFail;
     [SerializeField, Range(0f, 1f)] float beatVolume = 0.35f;
 
-    static CatchFlow instance;
+    static CatchFlowQuiz instance;
 
     static readonly Color BackgroundColor = new Color(0.04f, 0.05f, 0.14f, 0.94f);
     static readonly Color Accent = UIFactory.Hex("#FF8A00");
@@ -73,27 +74,24 @@ public class CatchFlow : MonoBehaviour
 
     // ───────────────────────────── Public API ─────────────────────────────
 
-    public static void Begin(ArtistData artist, Action<bool> onFinished)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Bootstrap()
     {
-        if (instance == null) instance = FindAnyObjectByType<CatchFlow>();
-        if (instance == null)
+        if (FindAnyObjectByType<CatchFlowQuiz>() != null) return;
+        var go = new GameObject("CatchFlowQuiz");
+        DontDestroyOnLoad(go);
+        go.AddComponent<CatchFlowQuiz>();
+    }
+
+    void HandleCatch(ArtistData artist, Action<bool> onFinished)
+    {
+        if (artist == null || running)
         {
-            Debug.LogError("[CatchFlow] There's no object with the CatchFlow component in the scene.");
             onFinished?.Invoke(false);
             return;
         }
-        if (artist == null)
-        {
-            Debug.LogError("[CatchFlow] Begin was called without an ArtistData.");
-            onFinished?.Invoke(false);
-            return;
-        }
-        if (instance.running)
-        {
-            Debug.LogWarning("[CatchFlow] A capture is already in progress.");
-            return;
-        }
-        instance.StartCoroutine(instance.Run(artist, onFinished));
+        UIFactory.EnsureEventSystem();
+        StartCoroutine(Run(artist, onFinished));
     }
 
     // ───────────────────────────── Setup ─────────────────────────────
@@ -102,11 +100,11 @@ public class CatchFlow : MonoBehaviour
     {
         if (instance != null && instance != this)
         {
-            Debug.LogWarning("[CatchFlow] There are two CatchFlow objects in the scene. The second one is ignored.");
-            enabled = false;
+            Destroy(gameObject);
             return;
         }
         instance = this;
+        CatchFlow.Handler = HandleCatch;
 
         sfxSource = gameObject.AddComponent<AudioSource>();
         sfxSource.playOnAwake = false;
@@ -121,17 +119,22 @@ public class CatchFlow : MonoBehaviour
 
     void OnDestroy()
     {
-        if (instance == this) instance = null;
+        if (instance != this) return;
+        instance = null;
+        if (CatchFlow.Handler == (Action<ArtistData, Action<bool>>)HandleCatch) CatchFlow.Handler = null;
     }
 
     void LoadData()
     {
+        if (balanceJson == null) balanceJson = Resources.Load<TextAsset>("balance");
+        if (lyricsJson == null) lyricsJson = Resources.Load<TextAsset>("lyrics");
+
         if (balanceJson != null)
         {
             try { balance = JsonUtility.FromJson<BalanceData>(balanceJson.text); }
             catch (Exception e) { Debug.LogError($"[CatchFlow] balance.json is invalid: {e.Message}"); }
         }
-        else Debug.LogWarning("[CatchFlow] balance.json isn't set in the Inspector. Using the default values.");
+        else Debug.LogWarning("[CatchFlow] Resources/balance.json not found. Using the default values.");
 
         config = balance?.catchFlow;
         if (config == null || !config.IsValid) config = CatchFlowConfig.Default();
@@ -141,7 +144,7 @@ public class CatchFlow : MonoBehaviour
             try { lyrics = JsonUtility.FromJson<LyricsFile>(lyricsJson.text); }
             catch (Exception e) { Debug.LogError($"[CatchFlow] lyrics.json is invalid: {e.Message}"); }
         }
-        else Debug.LogError("[CatchFlow] lyrics.json isn't set in the Inspector. The capture has no questions.");
+        else Debug.LogError("[CatchFlow] Resources/lyrics.json not found. The capture has no questions.");
     }
 
     // ───────────────────────────── The flow ─────────────────────────────
@@ -153,8 +156,12 @@ public class CatchFlow : MonoBehaviour
         var questions = PickQuestions(artist, config.rounds * config.questionsPerRound);
         if (questions == null)
         {
+            Debug.LogWarning("[CatchFlow] No questions: the artist is caught directly so the demo isn't blocked.");
+            PlayerProgress.MarkCaught(artist.id);
+            PlayerProgress.AddRewards(artist.xpReward, artist.coinReward);
+            GameEvents.RaiseArtistCaught(artist);
             running = false;
-            onFinished?.Invoke(false);
+            onFinished?.Invoke(true);
             yield break;
         }
 
@@ -183,6 +190,7 @@ public class CatchFlow : MonoBehaviour
 
             if (correct < config.correctToWinRound)
             {
+                GameEvents.RaiseCatchFailed(artist);
                 yield return ShowFail();
                 Finish(onFinished, false);
                 yield break;
@@ -346,7 +354,7 @@ public class CatchFlow : MonoBehaviour
         int coins = artist.coinReward > 0 ? artist.coinReward : balance?.rewards?.catchCoins ?? 50;
         Vector2Int added = PlayerProgress.AddRewards(xp, coins);
         PlayerProgress.MarkCaught(artist.id);
-        GameEvents.ArtistCaught(artist);
+        GameEvents.RaiseArtistCaught(artist);
         Cue("catch_success");
 
         float hype = Mathf.Clamp(PlayerProgress.Data.hype, PlayerProgress.MinHype, PlayerProgress.MaxHype);
@@ -509,7 +517,7 @@ public class CatchFlow : MonoBehaviour
 #endif
     }
 
-    static void Cue(string lineId) => OnDialogueCue?.Invoke(lineId);
+    static void Cue(string lineId) => ShellyLines.Say(lineId);
 
     static IEnumerator Wait(float seconds) => new WaitForSecondsRealtime(seconds);
 
@@ -551,4 +559,5 @@ public class CatchFlow : MonoBehaviour
         }
         target.anchoredPosition = start;
     }
+}
 }

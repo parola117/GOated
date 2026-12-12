@@ -5,8 +5,31 @@ apply from: '../shared/common.gradle'
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    // BeachPleaseGO: required by ARCore Keyless authentication (Cloud Anchors).
+    // Added here directly because EDM4U's automatic resolution fails in Unity 6000.3 (Jetifier error).
+    implementation 'com.google.android.gms:play-services-auth-base:18.+'
+    // play-services-auth-base pulls kotlin-stdlib-jdk7/jdk8 1.6.0, which clash ("Duplicate class")
+    // with kotlin-stdlib 1.9.0 from androidx. Since Kotlin 1.8 the jdk7/jdk8 artifacts are empty,
+    // so aligning them to 1.9.0 removes the duplicates.
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.0'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0'
+// Android Resolver Dependencies Start
+    implementation 'com.google.android.gms:play-services-auth-base:16+' // Google.XR.ARCoreExtensions.Editor.Internal.ExternalDependencyResolverHelper.RegisterAndroidDependencies
+// Android Resolver Dependencies End
 **DEPS**}
 
+// Android Resolver Exclusions Start
+android {
+  packaging {
+      exclude ('/lib/armeabi/*' + '*')
+      exclude ('/lib/armeabi-v7a/*' + '*')
+      exclude ('/lib/mips/*' + '*')
+      exclude ('/lib/mips64/*' + '*')
+      exclude ('/lib/x86/*' + '*')
+      exclude ('/lib/x86_64/*' + '*')
+  }
+}
+// Android Resolver Exclusions End
 android {
     namespace "com.unity3d.player"
     ndkPath "**NDKPATH**"

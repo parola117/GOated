@@ -1,26 +1,26 @@
 # Data: dialogues.json + balance.json + lyrics.json
 
-Owner: **Coleg** (`feature/gameplay-ui`). `spawnpoints.json` from the same folder belongs to Romeo.
+Owner: **Coleg** (`feature/gameplay-ui`).
+
+> **The JSON files are in `Assets/_Project/Resources/`**, not in this folder, so they get into the build. This README stays here as documentation. `spawnpoints.json` (also in `Resources/`) belongs to Vlad.
 
 ## Files
 
 | File | What's in it | Used by |
 |---|---|---|
-| `dialogues.json` | `lines[]`: Shelly's lines (id, when, mood, 1–3 variants) · `missions[]`: the 3 simple missions | `Shelly.Say(id)`, the missions system |
-| `lyrics.json` | the quiz questions for each artist: `lyric` (verse with a missing word) or `trivia` (a question about the artist), always with 4 options | `CatchFlow` |
+| `dialogues.json` | `lines[]`: Shelly's lines (id, when, mood, 1–3 variants) · `missions[]`: the 3 simple missions | `ShellyLines.Say(id)` → `Core.Shelly`, the missions system |
+| `lyrics.json` | the quiz questions for each artist: `lyric` (verse with a missing word) or `trivia` (a question about the artist), always with 4 options | `CatchFlowQuiz` |
 | `balance.json` | rewards, Hype, CatchFlow parameters, the 10 levels of the Drumul spre Litoral road, the shop, the fake leaderboard, the community bar, the organizer dashboard | `PlayerProgress`, `CatchFlow`, the façade panels |
 
 Changing the numbers or texts = editing the JSON only, no code changes.
 
 ## How to load them in Unity
 
-Recommended: a **`TextAsset`** field set in the Inspector (drag the file onto it). You don't need the `Resources/` folder.
+The code loads them from `Resources` (the file name without `.json`):
 
 ```csharp
-[SerializeField] TextAsset balanceJson;
-BalanceData balance;
-
-void Awake() => balance = JsonUtility.FromJson<BalanceData>(balanceJson.text);
+var text = Resources.Load<TextAsset>("balance").text;
+BalanceData balance = JsonUtility.FromJson<BalanceData>(text);
 ```
 
 ### C# classes (the names must match the JSON keys **exactly**)
@@ -70,6 +70,6 @@ using System;
 - **Community bar:** +1 per catch, so it barely moves. The debug button adds 800 → reaches 5000 → reveals the headliner.
 
 ## TODO
-- [ ] `hint_spot_1…5`: replace with real hints once Romeo's spot list arrives (the ids must match `spawnpoints.json`).
+- [ ] `hint_spot_1…5`: replace with real hints once Vlad's spot list arrives (the ids must match `spawnpoints.json`).
 - [ ] `SPONSOR_TBD`: the sponsor's name for the drop in the shop.
 - [ ] `lyrics.json`: replace the `TODO`s with real lines and delete the `EXEMPLU` question. Keep the fragments **short** (one line, not whole verses): lyrics are copyrighted.

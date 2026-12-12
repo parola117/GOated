@@ -1,5 +1,7 @@
 using System;
 
+namespace BeachPleaseGo.Progression
+{
 // The C# classes for balance.json. The field names must match the JSON keys exactly.
 // Loading: JsonUtility.FromJson<BalanceData>(textAsset.text)
 
@@ -46,3 +48,4 @@ using System;
 [Serializable] public class Community { public string title, revealLine; public int current, target, perPlayerCatch, debugFillAmount; }
 [Serializable] public class Dashboard { public int totalCatches, tiktokShares; public string mostHuntedArtist, peakHour; public SpotCount[] catchesPerSpot; }
 [Serializable] public class SpotCount { public string spotId; public int catches; }
+}

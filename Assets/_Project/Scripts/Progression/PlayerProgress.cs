@@ -1,111 +1,110 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
+using BeachPleaseGo.Core;
 using UnityEngine;
 
-// The player's progress, saved locally as JSON in Application.persistentDataPath/progress.json.
-// Simple version (part of C2): captures, XP, coins, Hype. Hype decay comes later.
-
-[Serializable] public class CaughtEntry
+namespace BeachPleaseGo.Progression
 {
-    public string artistId;
-    public string date;
-    public bool liveEvent;
-}
-
-[Serializable] public class PlayerProgressData
-{
-    public List<CaughtEntry> caught = new List<CaughtEntry>();
-    public int xp;
-    public int coins;
-    public float hype = 1f;
-    public string lastActiveDate = "";
-    public string lastShareDate = "";
-}
-
-public static class PlayerProgress
-{
-    public const float MinHype = 1f;
-    public const float MaxHype = 2f;
-    const string FileName = "progress.json";
-
-    static PlayerProgressData data;
-
-    /// <summary>Fired after every change (for the HUD, collection, etc.).</summary>
-    public static event Action OnChanged;
-
-    public static PlayerProgressData Data
+    [Serializable]
+    public class CaughtEntry
     {
-        get
-        {
-            if (data == null) Load();
-            return data;
-        }
+        public string artistId;
+        public string date;
+        public bool liveEvent;
     }
 
-    static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
-
-    public static void Load()
+    [Serializable]
+    public class PlayerProgressData
     {
-        data = null;
-        try
-        {
-            if (File.Exists(FilePath))
-                data = JsonUtility.FromJson<PlayerProgressData>(File.ReadAllText(FilePath));
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning($"[PlayerProgress] Couldn't read the save, starting over. {e.Message}");
-        }
+        // Used by Vlad's code (Hunt, MainMenu): keep these names.
+        public List<string> caughtArtistIds = new List<string>();
+        public int xp;
+        public int coins;
 
-        if (data == null) data = new PlayerProgressData();
-        if (data.caught == null) data.caught = new List<CaughtEntry>();
-    }
-
-    public static void Save()
-    {
-        try
-        {
-            File.WriteAllText(FilePath, JsonUtility.ToJson(Data, true));
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"[PlayerProgress] Couldn't save. {e.Message}");
-        }
-        OnChanged?.Invoke();
-    }
-
-    public static bool IsCaught(string artistId) => Data.caught.Exists(c => c.artistId == artistId);
-
-    public static void MarkCaught(string artistId, bool liveEvent = false)
-    {
-        if (string.IsNullOrEmpty(artistId) || IsCaught(artistId)) return;
-        Data.caught.Add(new CaughtEntry
-        {
-            artistId = artistId,
-            date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
-            liveEvent = liveEvent
-        });
-        Save();
+        // Gameplay additions (collection, Hype, TikTok).
+        public List<CaughtEntry> caughtDetails = new List<CaughtEntry>();
+        public float hype = 1f;
+        public string lastActiveDate = "";
+        public string lastShareDate = "";
     }
 
     /// <summary>
-    /// Adds XP and coins multiplied by Hype. Returns how much was actually added (x = XP, y = coins).
+    /// The player's progress, saved locally (progress.json) through SaveSystem.
+    /// Public API used by Hunt/CatchFlow: IsCaught, MarkCaught, AddRewards, ResetAll, Save, Data.
     /// </summary>
-    public static Vector2Int AddRewards(int xp, int coins)
+    public static class PlayerProgress
     {
-        float hype = Mathf.Clamp(Data.hype, MinHype, MaxHype);
-        var added = new Vector2Int(Mathf.RoundToInt(xp * hype), Mathf.RoundToInt(coins * hype));
-        Data.xp += added.x;
-        Data.coins += added.y;
-        Data.lastActiveDate = DateTime.Today.ToString("yyyy-MM-dd");
-        Save();
-        return added;
-    }
+        public const float MinHype = 1f;
+        public const float MaxHype = 2f;
+        private const string FileName = "progress.json";
 
-    public static void ResetProgress()
-    {
-        data = new PlayerProgressData();
-        Save();
+        private static PlayerProgressData _data;
+
+        /// <summary>Fired after every save (HUD, collection, menu).</summary>
+        public static event Action Changed;
+
+        public static PlayerProgressData Data
+        {
+            get
+            {
+                if (_data == null)
+                {
+                    _data = SaveSystem.Load<PlayerProgressData>(FileName) ?? new PlayerProgressData();
+                    if (_data.caughtArtistIds == null) _data.caughtArtistIds = new List<string>();
+                    if (_data.caughtDetails == null) _data.caughtDetails = new List<CaughtEntry>();
+                    if (_data.hype < MinHype) _data.hype = MinHype;
+                }
+
+                return _data;
+            }
+        }
+
+        public static float Hype => Mathf.Clamp(Data.hype, MinHype, MaxHype);
+
+        public static bool IsCaught(string artistId) => Data.caughtArtistIds.Contains(artistId);
+
+        public static void MarkCaught(string artistId) => MarkCaught(artistId, false);
+
+        public static void MarkCaught(string artistId, bool liveEvent)
+        {
+            if (string.IsNullOrEmpty(artistId) || IsCaught(artistId))
+            {
+                return;
+            }
+
+            Data.caughtArtistIds.Add(artistId);
+            Data.caughtDetails.Add(new CaughtEntry
+            {
+                artistId = artistId,
+                date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                liveEvent = liveEvent
+            });
+            Save();
+        }
+
+        /// <summary>
+        /// Adds XP and coins multiplied by Hype. Returns what was actually added (x = XP, y = coins).
+        /// </summary>
+        public static Vector2Int AddRewards(int xp, int coins)
+        {
+            var added = new Vector2Int(Mathf.RoundToInt(xp * Hype), Mathf.RoundToInt(coins * Hype));
+            Data.xp += added.x;
+            Data.coins += added.y;
+            Data.lastActiveDate = DateTime.Today.ToString("yyyy-MM-dd");
+            Save();
+            return added;
+        }
+
+        public static void ResetAll()
+        {
+            _data = new PlayerProgressData();
+            Save();
+        }
+
+        public static void Save()
+        {
+            SaveSystem.Save(FileName, Data);
+            Changed?.Invoke();
+        }
     }
 }

@@ -7,6 +7,8 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem.UI;
 #endif
 
+namespace BeachPleaseGo.UI
+{
 // Helpers for building UI from code (no prefabs or scenes need to be edited by hand).
 // Reference resolution: 1080 x 1920 (phone in portrait).
 
@@ -110,4 +112,5 @@ public static class UIFactory
     {
         return ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
     }
+}
 }
