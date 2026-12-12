@@ -5,7 +5,7 @@ Branch: **`feature/gameplay-ui`** · Contract comun: **[CONTRACT.md](CONTRACT.md
 ## Pe scurt
 
 Ești responsabil de **tot ce se întâmplă după ce artistul e găsit**: captura (reveal + quiz-ul cu versuri), recompensele, colecția, Shelly, share-ul pe TikTok și meniul. Plus **sunetele** și **textele**.
-Nu faci tu: AR-ul și vânătoarea (Romeo), modelul 3D și grafica (Bianca).
+Nu faci tu: AR-ul și vânătoarea (Vlad), modelul 3D și grafica (Bianca).
 
 Totul se împarte în trei niveluri:
 - **Funcțional:** are logică reală și trebuie să meargă la demo.
@@ -17,7 +17,7 @@ Totul se împarte în trei niveluri:
 ## 1. Scenariul de demo (scris primul, decide prioritățile)
 
 1. Pornești aplicația. Shelly face onboarding-ul (3 replici).
-2. **Vânătoare** (Romeo): găsești silueta lui Travis Scott în sală.
+2. **Vânătoare** (Vlad): găsești silueta lui Travis Scott în sală.
 3. **Captura:** siluetă → versuri, runda 1 → voce → versuri, runda 2 → **reveal cu nume**, confetti și vibrație.
 4. Ecranul de recompense: XP și monede (x Hype).
 5. **Colecția:** Travis apare cu portret.
@@ -38,9 +38,9 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 | # | Task | Nivel | Depinde de | Status |
 |---|---|---|---|---|
 | 0.1 | **Sunetele:** efecte, indiciul vocal, beat de fundal (opțional) | Funcțional | — | ⬜ |
-| 0.2 | **Textele:** `dialogues.json` (Shelly + misiuni) | Funcțional | lista de spoturi de la Romeo (opțional) | ⬜ |
+| 0.2 | **Textele:** `dialogues.json` (Shelly + misiuni) | Funcțional | lista de spoturi de la Vlad (opțional) | ⬜ |
 | 0.3 | **Balansul:** `balance.json` (XP, monede, Hype, niveluri, magazin, leaderboard fictiv) | Fațadă | — | ⬜ |
-| 0.4 | **Scenariul de demo** (secțiunea 1), validat cu Romeo | — | — | ⬜ |
+| 0.4 | **Scenariul de demo** (secțiunea 1), validat cu Vlad | — | — | ⬜ |
 | 0.5 | **Versurile:** `lyrics.json`, minimum 6 întrebări pentru Travis | Funcțional | — | ⬜ |
 | — | Machetele de UI | — | — | ✅ există |
 
@@ -62,7 +62,7 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 | F4 | Dashboard organizator | Fațadă | — | ⬜ |
 | S1 | Variantă de quiz: scrii cuvântul în loc să-l alegi | Stretch | C1 | ⬜ |
 | S2 | Perkuri / crew de 3 | Stretch | C2 | ⬜ |
-| S3 | Raid co-op | Stretch | Romeo | ⬜ |
+| S3 | Raid co-op | Stretch | Vlad | ⬜ |
 
 **Ordinea recomandată:** C1 → C2 → C6 → C3 → C4 → C7 → C5 → C8 → F1–F4 → S.
 
@@ -73,17 +73,17 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 ### Ce primești
 | De la | Ce | Pentru | Până vine, folosești |
 |---|---|---|---|
-| Bianca | Modelul 3D Travis Scott (idle, dans, salut) | ArtistData | capsulă gri / billboard |
+| Bianca | Modelul 3D Travis Scott (idle, dans, salut) | ArtistData | capsulă cu numele deasupra |
 | Bianca | Shelly (5 expresii), silueta și portretul lui Travis | C1, C3, C4 | PNG-uri placeholder (forme simple + text) |
 | Bianca | Asset-urile de filtru (ochelari, șapcă, ramă `#BeachPleaseGO`) | C5 | un pătrat colorat |
-| Romeo | Lista de spoturi și evenimente | 0.2 (hint-urile lui Shelly) | texte generice |
-| Romeo | `Hunt.unity` cu apelul `CatchFlow.Begin` | integrare | `Test_CatchFlow.unity` cu un buton |
+| Vlad | Lista de spoturi și evenimente | 0.2 (hint-urile lui Shelly) | texte generice |
+| Vlad | `Hunt.unity` cu apelul `CatchFlow.Begin` | integrare | `Test_CatchFlow.unity` cu un buton |
 
 ### Ce dai
 | Cui | Ce |
 |---|---|
-| Romeo | Prefab-urile `CatchFlow`, `Shelly` și panourile UI (colecție, magazin etc.) |
-| Romeo | `ArtistData` pentru Travis Scott, cu asset-urile de la Bianca și audio-ul |
+| Vlad | Prefab-urile `CatchFlow`, `Shelly` și panourile UI (colecție, magazin etc.) |
+| Vlad | `ArtistData` pentru Travis Scott, cu asset-urile de la Bianca și audio-ul |
 
 ---
 
@@ -153,7 +153,7 @@ Testează în `Test_CatchFlow.unity`, cu un buton. Nu ai nevoie de AR.
 
 ### C6. Meniul principal
 - Butoane: Vânătoare, Colecție, Drumul spre Litoral, Magazin, Clasament, Filtru, plus HUD-ul cu XP, monede și Hype.
-- Panourile sunt **prefab-uri**, ca Romeo să le poată deschide din Hunt fără să schimbe scena.
+- Panourile sunt **prefab-uri**, ca Vlad să le poată deschide din Hunt fără să schimbe scena.
 
 ### C7. Panoul de debug (ascuns, de exemplu 5 tap-uri pe logo)
 Pornește captura fără AR · „+1 zi” (Hype-ul scade) · umple bara comunității · +1000 XP · resetează progresul.

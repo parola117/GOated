@@ -1,0 +1,14 @@
+{
+    "spots": [
+        {
+            "spotId": "spot_stage",
+            "displayName": "Scena",
+            "artistId": "travis_scott",
+            "artistName": "Travis Scott",
+            "cloudAnchorId": "ua-5f4fa5d0a1b8cac11a43ea882bb028ea",
+            "hostedAtUtc": "2026-12-12",
+            "mapX": 0.0,
+            "mapY": 0.0
+        }
+    ]
+}

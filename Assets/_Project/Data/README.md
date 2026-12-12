@@ -1,6 +1,6 @@
 # Data: dialogues.json + balance.json + lyrics.json
 
-Owner: **Coleg** (`feature/gameplay-ui`). `spawnpoints.json` from the same folder belongs to Romeo.
+Owner: **Coleg** (`feature/gameplay-ui`). `spawnpoints.json` belongs to Vlad and lives in `Assets/_Project/Resources/` (see CONTRACT.md).
 
 ## Files
 
@@ -69,6 +69,6 @@ using System;
 - **Community bar:** +1 per catch, so it barely moves. The debug button adds 800 → reaches 5000 → reveals the headliner.
 
 ## TODO
-- [ ] `hint_spot_1…5`: replace with real hints once Romeo's spot list arrives (the ids must match `spawnpoints.json`).
+- [ ] `hint_spot_1…5`: replace with real hints once Vlad's spot list arrives (the ids must match `spawnpoints.json`).
 - [ ] `SPONSOR_TBD`: the sponsor's name for the drop in the shop.
 - [ ] `lyrics.json`: replace the `TODO`s with real lines and delete the `EXEMPLU` question. Keep the fragments **short** (one line, not whole verses): lyrics are copyrighted.

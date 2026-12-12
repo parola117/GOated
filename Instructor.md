@@ -1,7 +1,7 @@
 # Instructor.md — BeachPleaseGo (Hackstage Hackathon)
 
 > Context file for anyone (human or AI) joining the project. Read this first.
-> Shared rules between teammates: **[CONTRACT.md](CONTRACT.md)** · Per-person plans: [PLAN_Coleg.md](PLAN_Coleg.md), PLAN_Romeo.md
+> Shared rules between teammates: **[CONTRACT.md](CONTRACT.md)** · Per-person plans: [PLAN_Coleg.md](PLAN_Coleg.md), [PLAN_Vlad.md](PLAN_Vlad.md)
 
 ## 1. The idea in one line
 
@@ -30,10 +30,10 @@
 ## 3. Hackathon scope (current decisions)
 
 - **Platform:** Unity, **Android only**, ARCore. **Local storage** (JSON), no server. Leaderboard and community data are **faked**.
-- **Location:** one hall at **Romexpo**, fixed spots (posters as AR markers as the backup plan).
+- **Location:** one hall at **Romexpo**, Travis Scott on the stage, found with Cloud Anchors; backup = tap the stage floor to place him (no posters).
 - **First artist:** **Travis Scott**. Mascot: **Shelly**.
 - **Free tools only.**
-- **Team:** Romeo = AR / hunt · Coleg = capture, progression, UI, Shelly, share, sound, texts · Bianca = 3D model + 2D art.
+- **Team:** Vlad = AR / hunt · Coleg = capture, progression, UI, Shelly, share, sound, texts · Bianca = 3D model + 2D art.
 
 ## 4. Capture flow (Issue #1, resolved)
 
