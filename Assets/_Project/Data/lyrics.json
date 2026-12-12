@@ -4,50 +4,55 @@
       "artistId": "travis_scott",
       "questions": [
         {
-          "song": "EXEMPLU (inventat, șterge-l)",
-          "before": "Vara asta mergem toți la",
-          "answer": "mare",
-          "options": ["mare", "munte", "școală", "birou"],
-          "after": "și dansăm până dimineața"
+          "type": "lyric",
+          "song": "FE!N",
+          "question": "Completează versul:",
+          "before": "Fein",
+          "answer": "TODO: cuvântul lipsă",
+          "options": ["TODO: cuvântul lipsă", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
+          "after": "Fein"
         },
         {
+          "type": "lyric",
           "song": "TODO: titlul piesei",
-          "before": "TODO: partea de vers dinaintea cuvântului lipsă",
-          "answer": "TODO",
-          "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
-          "after": "TODO: restul versului (poate fi gol)"
+          "question": "Completează versul:",
+          "before": "I get this",
+          "answer": "TODO: cuvintele lipsă",
+          "options": ["TODO: cuvintele lipsă", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
+          "after": "everytime"
         },
         {
-          "song": "TODO",
-          "before": "TODO",
-          "answer": "TODO",
-          "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
+          "type": "trivia",
+          "song": "",
+          "question": "Care este primul album de studio al lui Travis Scott?",
+          "before": "",
+          "answer": "Rodeo",
+          "options": ["Rodeo", "Astroworld", "Utopia", "Birds in the Trap Sing McKnight"],
           "after": ""
         },
         {
-          "song": "TODO",
-          "before": "TODO",
-          "answer": "TODO",
-          "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
+          "type": "trivia",
+          "song": "",
+          "question": "În ce personaj s-a costumat de Halloween, iar după ce lumea a zis că arată ca un gândac, și-a dezactivat Instagramul?",
+          "before": "",
+          "answer": "Batman",
+          "options": ["Batman", "Spider-Man", "Joker", "Iron Man"],
           "after": ""
         },
         {
-          "song": "TODO",
-          "before": "TODO",
-          "answer": "TODO",
-          "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
+          "type": "trivia",
+          "song": "",
+          "question": "În ce an a cântat Travis Scott prima dată la Beach, Please!?",
+          "before": "",
+          "answer": "2024",
+          "options": ["2022", "2023", "2024", "2025"],
           "after": ""
         },
         {
-          "song": "TODO",
-          "before": "TODO",
-          "answer": "TODO",
-          "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
-          "after": ""
-        },
-        {
-          "song": "TODO",
-          "before": "TODO",
+          "type": "trivia",
+          "song": "",
+          "question": "TODO: a 6-a întrebare (trebuie minimum 6: 2 runde × 3 întrebări)",
+          "before": "",
           "answer": "TODO",
           "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
           "after": ""
