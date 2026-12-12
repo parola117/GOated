@@ -48,8 +48,8 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 
 | # | Task | Nivel | Depinde de | Status |
 |---|---|---|---|---|
-| C1 | `CatchFlow`: reveal în 3 etape + quiz-ul cu versuri | Funcțional | 0.5 (versuri) | ⬜ |
-| C2 | `PlayerProgress` + `SaveSystem` (JSON local) | Funcțional | — | ⬜ |
+| C1 | `CatchFlow`: reveal în 3 etape + quiz-ul cu versuri | Funcțional | 0.5 (versuri) | 🟨 cod scris, netestat în Unity |
+| C2 | `PlayerProgress` + `SaveSystem` (JSON local) | Funcțional | — | 🟨 versiune simplă (fără scăderea Hype) |
 | C3 | Shelly: prefab, `Say()`, onboarding, reacții la evenimente | Funcțional | 0.2 | ⬜ |
 | C4 | Colecția | Funcțional | C2 | ⬜ |
 | C5 | Filtrul + share-ul pe TikTok | Funcțional | asset-urile de filtru de la Bianca | ⬜ |
