@@ -37,7 +37,7 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 
 | # | Task | Nivel | Depinde de | Status |
 |---|---|---|---|---|
-| 0.1 | **Sunetele:** efecte, indiciul vocal, beat de fundal (opțional) | Funcțional | — | ⬜ |
+| 0.1 | ~~**Sunetele**~~: nu mai e nevoie, demo-ul merge fără sunete (câmpurile din Inspector rămân goale) | — | — | ❌ renunțat |
 | 0.2 | **Textele:** `dialogues.json` (Shelly + misiuni) | Funcțional | lista de spoturi de la Romeo (opțional) | ⬜ |
 | 0.3 | **Balansul:** `balance.json` (XP, monede, Hype, niveluri, magazin, leaderboard fictiv) | Fațadă | — | ⬜ |
 | 0.4 | **Scenariul de demo** (secțiunea 1), validat cu Romeo | — | — | ⬜ |

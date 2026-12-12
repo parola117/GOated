@@ -5,21 +5,21 @@
       "questions": [
         {
           "type": "lyric",
-          "song": "FE!N",
+          "song": "SICKO MODE",
           "question": "Completează versul:",
-          "before": "Fein",
-          "answer": "TODO: cuvântul lipsă",
-          "options": ["TODO: cuvântul lipsă", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
-          "after": "Fein"
+          "before": "Sun is shining, the radio's...",
+          "answer": "calling",
+          "options": ["playing", "calling", "fading", "burning"],
+          "after": ""
         },
         {
           "type": "lyric",
-          "song": "TODO: titlul piesei",
+          "song": "Goosebumps",
           "question": "Completează versul:",
-          "before": "I get this",
-          "answer": "TODO: cuvintele lipsă",
-          "options": ["TODO: cuvintele lipsă", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
-          "after": "everytime"
+          "before": "I get those goosebumps everytime,",
+          "answer": "Goosebumps",
+          "options": ["yeah, you come around, yeah", "yeah, look at the sky now, yeah", "yeah, I'm feeling so fine, yeah", "yeah, we going up now, yeah"],
+          "after": ""
         },
         {
           "type": "trivia",
@@ -33,10 +33,10 @@
         {
           "type": "trivia",
           "song": "",
-          "question": "În ce personaj s-a costumat de Halloween, iar după ce lumea a zis că arată ca un gândac, și-a dezactivat Instagramul?",
+          "question": "În ce oraș s-a născut Travis Scott?",
           "before": "",
-          "answer": "Batman",
-          "options": ["Batman", "Spider-Man", "Joker", "Iron Man"],
+          "answer": "Houston",
+          "options": ["Houston", "Los Angeles", "San Francisco", "Chicago"],
           "after": ""
         },
         {
@@ -46,15 +46,6 @@
           "before": "",
           "answer": "2024",
           "options": ["2022", "2023", "2024", "2025"],
-          "after": ""
-        },
-        {
-          "type": "trivia",
-          "song": "",
-          "question": "TODO: a 6-a întrebare (trebuie minimum 6: 2 runde × 3 întrebări)",
-          "before": "",
-          "answer": "TODO",
-          "options": ["TODO", "TODO_gresit_1", "TODO_gresit_2", "TODO_gresit_3"],
           "after": ""
         }
       ]
