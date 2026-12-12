@@ -1,0 +1,77 @@
+{
+  "lines": [
+    { "id": "onboarding_1", "trigger": "first_launch", "mood": "happy",
+      "variants": ["Salutare tuturor, eu sunt Shelly și te ajut să-i găsești pe artiștii de la Beach, Please!"] },
+    { "id": "onboarding_2", "trigger": "first_launch", "mood": "pointing",
+      "variants": ["Poti sa fii primul care descopera artistii tai favoriti. "] },
+    { "id": "onboarding_3", "trigger": "first_launch", "mood": "normal",
+      "variants": ["Ca să prinzi un artist, trebuie să-i știi piesele. Completează versurile și află cine e!"] },
+    { "id": "onboarding_4", "trigger": "first_launch", "mood": "happy",
+      "variants": ["Gata! Fiecare captură îți aduce XP și Beach Coins. Spor la vânat!"] },
+
+    { "id": "scan_room", "trigger": "hunt_started", "mood": "normal",
+      "variants": ["Mișcă telefonul încet ca să văd sala!", "Plimbă camera prin jur, caut artiști...", "Încet, încet... lasă-mă să mă uit prin sală."] },
+    { "id": "hint_artist_near", "trigger": "no_discovery_20s", "mood": "pointing",
+      "variants": ["Simt un artist în apropiere... uită-te spre scenă!", "Aud un beat de undeva... încearcă în altă direcție!", "E cineva aici, sunt sigură. Mai caută puțin!"] },
+    { "id": "spot_discovered", "trigger": "SpotDiscovered", "mood": "surprised",
+      "variants": ["Ai găsit un spot nou!", "Uau, un spot nou! Ce-o fi pe aici?", "Spot descoperit! Mai sunt și altele..."] },
+    { "id": "artist_found", "trigger": "artist_visible", "mood": "surprised",
+      "variants": ["O siluetă! Atinge-o ca s-o prinzi!", "Uite-l! Cine o fi? Atinge-l repede!", "Un artist secret! Nu-l lăsa să scape!"] },
+
+    { "id": "catch_start", "trigger": "catch_begin", "mood": "pointing",
+      "variants": ["Completează versul și află cine e!"] },
+    { "id": "lyric_correct", "trigger": "lyric_answer_correct", "mood": "happy",
+      "variants": ["Bravo! Stii piesa!"] },
+    { "id": "lyric_wrong", "trigger": "lyric_answer_wrong", "mood": "sad",
+      "variants": ["Nu chiar, mai incearca!"] },
+    { "id": "lyric_timeout", "trigger": "lyric_time_up", "mood": "surprised",
+      "variants": ["S-a terminat timpul! Incearca data viitoare!"] },
+    { "id": "catch_success", "trigger": "ArtistCaught", "mood": "happy",
+      "variants": ["L-ai prins! Uite cine era!", "Bravo! Încă unul în colecție!", "Captură perfectă! Ce reveal!"] },
+    { "id": "catch_fail", "trigger": "catch_failed", "mood": "sad",
+      "variants": ["A scăpat... mai încearcă!", "Versurile nu au ieșit de data asta. Mai ascultă piesele și încearcă iar!", "Aproape! Revine, nu-ți face griji."] },
+
+    { "id": "live_event", "trigger": "LiveEventStarted", "mood": "surprised",
+      "variants": ["Travis e pe Main Stage ACUM! Fugi!", "Eveniment live! XP dublu doar câteva minute!", "Repede, la scenă! Se întâmplă ceva mare!"] },
+
+    { "id": "mission_tiktok", "trigger": "after_first_catch", "mood": "pointing",
+      "variants": ["Filmează-te cu filtrul și postează cu #BeachPleaseGO pentru Hype x2!"] },
+    { "id": "mission_complete", "trigger": "mission_completed", "mood": "happy",
+      "variants": ["Misiune îndeplinită! Uite recompensa!", "Ai terminat misiunea! Bravo!"] },
+
+    { "id": "tiktok_shared", "trigger": "share_completed", "mood": "happy",
+      "variants": ["Ai postat! Hype-ul tău e acum dublu!", "Arăți super cu filtrul! Hype x2!", "Ce clip! Hype-ul crește!"] },
+    { "id": "tiktok_already_today", "trigger": "share_completed_capped", "mood": "normal",
+      "variants": ["Ai luat deja bonusul de azi. Revino mâine!"] },
+    { "id": "hype_low", "trigger": "hype_decayed", "mood": "sad",
+      "variants": ["Mi-a fost dor de tine! Hype-ul a scăzut puțin.", "Ai lipsit, iar Hype-ul s-a răcit. Hai să-l încingem!"] },
+    { "id": "level_up", "trigger": "road_level_up", "mood": "happy",
+      "variants": ["Nivel nou pe Drumul spre Litoral!", "Ai urcat un nivel! Ia-ți recompensa!", "Tot mai aproape de litoral!"] },
+    { "id": "shop_purchase", "trigger": "shop_item_bought", "mood": "happy",
+      "variants": ["Bună alegere!", "Gata, e al tău!", "Arată super! Folosește-l cu încredere."] },
+    { "id": "shop_no_coins", "trigger": "shop_not_enough_coins", "mood": "sad",
+      "variants": ["Nu ai destule Beach Coins. Mai prinde câțiva artiști!"] },
+    { "id": "community_goal", "trigger": "community_goal_reached", "mood": "surprised",
+      "variants": ["Toată Romexpo a reușit! Headliner-ul a fost dezvăluit!"] },
+
+    { "id": "hint_spot_1", "trigger": "spot_hint", "mood": "pointing",
+      "variants": ["Caută lângă intrare, unde se adună lumea. (TODO: hint după lista lui Romeo)"] },
+    { "id": "hint_spot_2", "trigger": "spot_hint", "mood": "pointing",
+      "variants": ["Ceva strălucește lângă scenă... (TODO)"] },
+    { "id": "hint_spot_3", "trigger": "spot_hint", "mood": "pointing",
+      "variants": ["Unde e muzica mai tare? Acolo! (TODO)"] },
+    { "id": "hint_spot_4", "trigger": "spot_hint", "mood": "pointing",
+      "variants": ["Un loc bun de odihnă ascunde o surpriză. (TODO)"] },
+    { "id": "hint_spot_5", "trigger": "spot_hint", "mood": "pointing",
+      "variants": ["Uită-te sus, după postere! (TODO)"] }
+  ],
+
+  "missions": [
+    { "id": "first_catch", "title": "Prima captură", "description": "Prinde primul tău artist.",
+      "goal": "catch", "target": 1, "rewardXp": 50, "rewardCoins": 50, "startLine": "onboarding_4" },
+    { "id": "post_tiktok", "title": "Vedetă pe TikTok", "description": "Postează un clip cu filtrul și #BeachPleaseGO.",
+      "goal": "share", "target": 1, "rewardXp": 50, "rewardCoins": 30, "startLine": "mission_tiktok" },
+    { "id": "discover_spots", "title": "Explorator", "description": "Descoperă 3 spoturi în sală.",
+      "goal": "spot", "target": 3, "rewardXp": 75, "rewardCoins": 40, "startLine": "spot_discovered" }
+  ]
+}
