@@ -1,0 +1,65 @@
+{
+  "artists": [
+    {
+      "artistId": "travis_scott",
+      "questions": [
+        {
+          "type": "lyric",
+          "song": "SICKO MODE",
+          "question": "Completează versul:",
+          "before": "Sun is shining, the radio's...",
+          "answer": "calling",
+          "options": [
+            "playing",
+            "calling",
+            "fading",
+            "burning"
+          ],
+          "after": ""
+        },
+        {
+          "type": "lyric",
+          "song": "Goosebumps",
+          "question": "Completează versul:",
+          "before": "I get those goosebumps everytime,",
+          "answer": "yeah, you come around, yeah",
+          "options": [
+            "yeah, you come around, yeah",
+            "yeah, look at the sky now, yeah",
+            "yeah, I'm feeling so fine, yeah",
+            "yeah, we going up now, yeah"
+          ],
+          "after": ""
+        },
+        {
+          "type": "trivia",
+          "song": "",
+          "question": "Care este primul album de studio al artistului secret?",
+          "before": "",
+          "answer": "Rodeo",
+          "options": [
+            "Rodeo",
+            "Astroworld",
+            "Utopia",
+            "Birds in the Trap Sing McKnight"
+          ],
+          "after": ""
+        },
+        {
+          "type": "trivia",
+          "song": "",
+          "question": "În ce an a cântat artistul secret prima dată la Beach, Please!?",
+          "before": "",
+          "answer": "2024",
+          "options": [
+            "2022",
+            "2023",
+            "2024",
+            "2025"
+          ],
+          "after": ""
+        }
+      ]
+    }
+  ]
+}

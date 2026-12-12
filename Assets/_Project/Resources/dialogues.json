@@ -32,7 +32,7 @@
       "variants": ["A scăpat... mai încearcă!", "Versurile nu au ieșit de data asta. Mai ascultă piesele și încearcă iar!", "Aproape! Revine, nu-ți face griji."] },
 
     { "id": "live_event", "trigger": "LiveEventStarted", "mood": "surprised",
-      "variants": ["Travis e pe Main Stage ACUM! Fugi!", "Eveniment live! XP dublu doar câteva minute!", "Repede, la scenă! Se întâmplă ceva mare!"] },
+      "variants": ["Artistul secret e pe Main Stage ACUM! Fugi!", "Eveniment live! XP dublu doar câteva minute!", "Repede, la scenă! Se întâmplă ceva mare!"] },
 
     { "id": "mission_tiktok", "trigger": "after_first_catch", "mood": "pointing",
       "variants": ["Filmează-te cu filtrul și postează cu #BeachPleaseGO pentru Hype x2!"] },

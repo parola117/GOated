@@ -37,7 +37,7 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 
 | # | Task | Nivel | Depinde de | Status |
 |---|---|---|---|---|
-| 0.1 | **Sunetele:** efecte, indiciul vocal, beat de fundal (opțional) | Funcțional | — | ⬜ |
+| 0.1 | ~~**Sunetele**~~: nu mai e nevoie, demo-ul merge fără sunete (câmpurile din Inspector rămân goale) | — | — | ❌ renunțat |
 | 0.2 | **Textele:** `dialogues.json` (Shelly + misiuni) | Funcțional | lista de spoturi de la Vlad (opțional) | ⬜ |
 | 0.3 | **Balansul:** `balance.json` (XP, monede, Hype, niveluri, magazin, leaderboard fictiv) | Fațadă | — | ⬜ |
 | 0.4 | **Scenariul de demo** (secțiunea 1), validat cu Vlad | — | — | ⬜ |
@@ -48,8 +48,8 @@ Status: ⬜ de făcut · 🟨 în lucru · ✅ gata
 
 | # | Task | Nivel | Depinde de | Status |
 |---|---|---|---|---|
-| C1 | `CatchFlow`: reveal în 3 etape + quiz-ul cu versuri | Funcțional | 0.5 (versuri) | ⬜ |
-| C2 | `PlayerProgress` + `SaveSystem` (JSON local) | Funcțional | — | ⬜ |
+| C1 | `CatchFlow`: reveal în 3 etape + quiz-ul cu versuri | Funcțional | 0.5 (versuri) | 🟨 cod scris, netestat în Unity |
+| C2 | `PlayerProgress` + `SaveSystem` (JSON local) | Funcțional | — | 🟨 versiune simplă (fără scăderea Hype) |
 | C3 | Shelly: prefab, `Say()`, onboarding, reacții la evenimente | Funcțional | 0.2 | ⬜ |
 | C4 | Colecția | Funcțional | C2 | ⬜ |
 | C5 | Filtrul + share-ul pe TikTok | Funcțional | asset-urile de filtru de la Bianca | ⬜ |
