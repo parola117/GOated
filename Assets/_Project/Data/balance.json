@@ -77,7 +77,7 @@
   "organizerDashboard": {
     "totalCatches": 4231,
     "tiktokShares": 1387,
-    "mostHuntedArtist": "Travis Scott",
+    "mostHuntedArtist": "Artist secret #1",
     "peakHour": "21:00",
     "catchesPerSpot": [
       { "spotId": "spot_1", "catches": 1204 },
