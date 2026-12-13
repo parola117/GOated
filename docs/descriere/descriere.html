@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>BeachPleaseGO · Descrierea proiectului</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #0B0E1A; --ink2: #3A4366; --muted: #6E799E; --line: #DDE2F0;
+    --lime: #BAF13C; --purple: #7862DB; --purple-soft: #EEEBFC;
+    --blue: #4F8CE8; --tint: #F5F7FC;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Noto Sans", "DejaVu Sans", sans-serif; color: var(--ink); font-size: 9.4pt; line-height: 1.45;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .page { width: 210mm; height: 297mm; overflow: hidden; padding: 15mm 17mm 14mm; position: relative; page-break-after: always; break-after: page; }
+  .page.last { page-break-after: auto; break-after: auto; }
+
+  /* Hero band on page 1 */
+  .hero { background: #0B0E1A; color: #F5F7FF; margin: -15mm -17mm 7mm; padding: 15mm 17mm 11mm; display: grid; grid-template-columns: 1fr 26mm; gap: 8mm; align-items: end; }
+  .hero .eyebrow { font-size: 8.5pt; letter-spacing: .18em; text-transform: uppercase; color: #A6B1D4; margin: 0 0 4mm; }
+  .hero h1 { font-size: 40pt; line-height: 1; margin: 0; letter-spacing: -.02em; font-weight: 800; }
+  .hero h1 span { color: var(--lime); }
+  .hero .sub { font-size: 13pt; color: #C9D1EE; margin: 5mm 0 0; line-height: 1.4; max-width: 135mm; }
+  .hero img { width: 26mm; }
+  .facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 5mm; }
+  .facts div { border-top: 2px solid #39487A; padding-top: 2.5mm; font-size: 8.3pt; color: #A6B1D4; line-height: 1.35; }
+  .facts div.hi { border-color: var(--lime); }
+  .facts b { display: block; color: #F5F7FF; font-size: 10pt; }
+
+  .runhead { font-size: 8pt; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 3mm; margin-bottom: 6mm; }
+  h2 { font-size: 15pt; margin: 0 0 2.5mm; letter-spacing: -.01em; }
+  h2 .n { color: var(--purple); margin-right: 2mm; }
+  section.block { margin-bottom: 5mm; }
+  p { margin: 0 0 2.5mm; }
+  .lead { font-size: 10.8pt; color: var(--ink2); }
+  .say { border-left: 3px solid var(--lime); padding-left: 4mm; }
+
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: .6mm 2.2mm; border-radius: 99px; background: var(--purple-soft); color: var(--purple); line-height: 1.4; }
+
+  /* Loop steps */
+  .loop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 3mm 0 2mm; }
+  .loop .st { background: var(--tint); border-radius: 2.5mm; padding: 3mm 3mm 3.5mm; position: relative; }
+  .loop .st .k { font-size: 8pt; font-weight: 800; color: var(--blue); }
+  .loop .st b { display: block; font-size: 9.6pt; margin: .5mm 0 1mm; }
+  .loop .st span { font-size: 8.3pt; color: var(--ink2); line-height: 1.4; display: block; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .card { background: var(--tint); border-radius: 3mm; padding: 3.5mm 5mm; break-inside: avoid; }
+  .card h3 { margin: 0 0 2mm; font-size: 11pt; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+  ul.dots { margin: 0 0 2.5mm; padding: 0; list-style: none; }
+  ul.dots li { padding: .9mm 0 .9mm 4.5mm; position: relative; }
+  ul.dots li::before { content: ""; position: absolute; left: 0; top: 2.75mm; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 .4mm #8DBA22 inset; }
+
+  /* Capture stages */
+  .stages { display: grid; grid-template-columns: 30mm 1fr; border-top: 1px solid var(--line); }
+  .stages > div { padding: 2.2mm 0; border-bottom: 1px solid var(--line); }
+  .stages .h { font-weight: 800; font-size: 10.5pt; }
+  .stages .h small { display: block; font-weight: 400; color: var(--muted); font-size: 8pt; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; }
+  th { text-align: left; font-size: 7.8pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 2mm 3mm 2mm 0; }
+  td { border-bottom: 1px solid var(--line); padding: 2.6mm 3mm 2.6mm 0; vertical-align: top; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 2mm; align-items: center; margin: 2mm 0; font-size: 8.8pt; }
+  .flow span { background: #fff; border: 1px solid var(--line); border-radius: 2mm; padding: 1.3mm 2.8mm; }
+  .flow em { color: var(--muted); font-style: normal; }
+
+  .closing { background: #0B0E1A; color: #F5F7FF; border-radius: 3mm; padding: 4.5mm 7mm; margin-top: 1mm; }
+  .closing p { margin: 0; font-size: 10.8pt; line-height: 1.45; }
+  .closing b { color: var(--lime); }
+  .tight section.block { margin-bottom: 4.5mm; }
+  .tight .card { padding: 4mm 5mm; }
+  .pagenum { position: absolute; bottom: 9mm; right: 17mm; font-size: 8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<section class="page">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Descrierea proiectului · Echipa GOated</p>
+      <h1>BeachPlease<span>GO</span></h1>
+      <p class="sub">Un joc mobil AR, bazat pe locație, în care fanii descoperă artiștii unui festival vânându-i în lumea reală.</p>
+    </div>
+    <img src="../../Assets/_Project/Resources/UI/BeachPleaseLogo.png" alt="">
+    <div class="facts">
+      <div class="hi"><b>Pentru cine</b>Fanii festivalului Beach, Please! și ai oricărui artist</div>
+      <div><b>Platformă</b>Android, construit în Unity cu AR Foundation + ARCore</div>
+      <div><b>Mecanica</b>Vânătoare AR + quiz despre muzica artistului</div>
+      <div><b>Recompensa</b>Afli headlinerul cu 24h înainte de anunțul oficial și câștigi XP și Beach Coins</div>
+    </div>
+  </div>
+
+  <section class="block">
+    <h2><span class="n">01</span>Problema</h2>
+    <p class="lead">Astăzi, un headliner se anunță printr-o postare pe Instagram la care fanii dau scroll în două secunde. Anunțul e pasiv, identic pentru toată lumea și uitat până a doua zi.</p>
+    <p>Festivalurile cheltuie bugete mari ca să construiască hype în jurul lineup-ului, dar fanul nu are niciun rol în descoperire: doar așteaptă și citește. Momentul cel mai emoționant al ciclului unui festival, aflarea artiștilor, nu e transformat în experiență.</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">02</span>Conceptul</h2>
+    <div class="say">
+      <p class="lead"><b>BeachPleaseGO transformă anunțarea artiștilor într-un treasure hunt în lumea reală.</b></p>
+      <p>În stilul jocurilor location-based de tip Pokémon GO, fanii explorează orașele și perimetrul festivalului ca să găsească avatare 3D ale artiștilor. Sunt ghidați de trainers virtuali din echipa festivalului, precum <b>Selly</b>, un personaj 3D care le dă indicii și misiuni.</p>
+      <p>Miza principală e <b>exclusivitatea</b>: un artist nou poate fi descoperit și capturat <b>cu o zi înainte de anunțul oficial</b>. E greu de găsit, dar realizabil, iar cine îl prinde primul află lineup-ul înaintea întregii țări.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">03</span>Cum se joacă</h2>
+    <p>Bucla de joc e simplă și se repetă pentru fiecare artist:</p>
+    <div class="loop">
+      <div class="st"><div class="k">1</div><b>Explorezi</b><span>Pe radar vezi profilul tău, streak-ul zilnic și punctele misterioase din zonă.</span></div>
+      <div class="st"><div class="k">2</div><b>Te apropii</b><span>Sub 20 m de un Mystery Point semnalul crește și primești indicii despre genul muzical.</span></div>
+      <div class="st"><div class="k">3</div><b>Îl găsești</b><span>Camera AR pornește, iar artistul apare ca siluetă 3D în spațiul real.</span></div>
+      <div class="st"><div class="k">4</div><b>Îl prinzi</b><span>Dovedești că îi știi muzica: versuri și trivia, contra cronometru.</span></div>
+      <div class="st"><div class="k">5</div><b>Îl colecționezi</b><span>Artistul intră în catalog și îți deblochează challenge-ul lui de TikTok.</span></div>
+    </div>
+  </section>
+  <span class="pagenum">1</span>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+  <div class="runhead"><span>BeachPleaseGO · Descrierea proiectului</span><span>Experiența</span></div>
+
+  <section class="block">
+    <h2><span class="n">04</span>Captura: nu e un simplu tap</h2>
+    <p>Până la captură, artistul apare ca <b>siluetă neagră, nemișcată</b>, cu „???” în loc de nume. Ca să-l prinzi, trebuie să-i cunoști muzica:</p>
+    <div class="stages">
+      <div class="h">Etapa 1<small>Silueta</small></div>
+      <div>Întrebări cu variante multiple: completezi versuri din piesele artistului (de exemplu <i>Goosebumps</i>) sau răspunzi la trivia despre albume și istoria lui la festival. Ai 10 secunde pe întrebare și trebuie să răspunzi corect la 2 din 3.</div>
+      <div class="h">Etapa 2<small>Vocea</small></div>
+      <div>Auzi un indiciu audio cu vocea artistului, apoi urmează o nouă rundă de întrebări.</div>
+      <div class="h">Etapa 3<small>Reveal-ul</small></div>
+      <div>Artistul se deblochează: modelul 3D își primește culorile și începe să se miște, apare numele, iar tu primești <b>+100 XP</b> și <b>+50 Beach Coins</b>. Dacă greșești, artistul „scapă” și poți încerca din nou.</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">05</span>Ce aduce jocul în jurul capturii</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Selly, ghidul</h3>
+        <p>Trainer-ul virtual al festivalului: un personaj 3D care stă lângă jucător, îi spune unde să se uite, îl felicită sau îl încurajează după o încercare ratată.</p>
+      </div>
+      <div class="card">
+        <h3>Catalogul</h3>
+        <p>Artiștii prinși (de exemplu 15 din 50), cu autograf digital, raritate (Top 3%) și un snippet audio, cum ar fi <i>FE!N</i>. <b>Fiecare artist din catalog are propriul challenge.</b></p>
+      </div>
+      <div class="card">
+        <h3>Progres și streak</h3>
+        <p>XP, Beach Coins și un multiplicator de <b>Hype</b> care crește cu activitatea zilnică și cu challenge-urile postate.</p>
+      </div>
+      <div class="card">
+        <h3>Leaderboard</h3>
+        <p>Clasament după XP, artiști prinși și challenge-uri postate. Primii jucători primesc <b>recompense</b> de la festival și parteneri.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">06</span>Challenge-urile TikTok și motorul de hype</h2>
+    <p>După captură, artistul îți deblochează <b>challenge-ul lui</b>: un video scurt pe care îl filmezi în aplicație, cu filtrele AR dedicate, și îl postezi pe TikTok cu <b>#BeachPleaseGO</b>. Fiecare artist are alt challenge, de exemplu:</p>
+    <ul class="dots">
+      <li>un dans pe refrenul unei piese sau completarea unui vers celebru, în stil duet;</li>
+      <li>recrearea unui moment iconic al artistului de pe scena Beach, Please!;</li>
+      <li>un video cu filtrul AR al artistului, filmat în locul în care l-ai găsit.</li>
+    </ul>
+    <p>Challenge-urile postate aduc Beach Coins, puncte în leaderboard și acces la artiștii rari de dinaintea anunțului oficial. Fanii nu mai consumă pasiv anunțurile, ci <b>creează activ conținut în jurul Beach, Please!</b>, iar festivalul primește <b>reach organic și UGC autentic</b> fără bugete mari de reclame.</p>
+  </section>
+  <span class="pagenum">2</span>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page last tight">
+  <div class="runhead"><span>BeachPleaseGO · Descrierea proiectului</span><span>Business &amp; tehnologie</span></div>
+
+  <section class="block">
+    <h2><span class="n">07</span>Economia Beach Coins</h2>
+    <p>Beach Coins se câștigă din capturi, challenge-uri TikTok, streak-uri și poziția în leaderboard și au <b>valoare reală</b>: se schimbă pe merch oficial, reduceri la bilete, upgrade-uri VIP sau premii fizice de la parteneri. Timpul petrecut în joc se traduce direct în prezență și cumpărături la festival.</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">08</span>Cum produce bani</h2>
+    <table>
+      <tr><th style="width:40mm">Sursă</th><th style="width:28mm">Cine plătește</th><th>Cum funcționează și ce primește partenerul</th></tr>
+      <tr><td>Rare Drops sponsorizate</td><td>Branduri</td><td>Drop-uri cu identitatea brandului pe hartă, de exemplu lângă standul lui de la festival. Plătește per campanie și primește vizite fizice măsurabile, nu doar afișări.</td></tr>
+      <tr><td>Signal Boosts &amp; challenge-uri cu brand</td><td>Branduri</td><td>Boost-uri care atrag jucătorii într-o zonă și challenge-uri TikTok co-branduite, deci brandul apare în conținutul fanilor.</td></tr>
+      <tr><td>Premii pentru leaderboard</td><td>Sponsori</td><td>Partenerii finanțează premiile pentru top jucători în schimbul vizibilității.</td></tr>
+      <tr><td>Bilete &amp; merch</td><td>Fanii, prin festival</td><td>Reducerile deblocate în joc aduc fanii la bilete și merch. Codurile sunt urmărite, deci festivalul vede câte vânzări vin din joc.</td></tr>
+      <tr><td>Campanii Limited Edition</td><td>Artiști, case de discuri, promotori</td><td>Campanii pentru un concert, un turneu sau o lansare de album, pentru orice artist. Platforma rămâne activă <b>365 de zile pe an</b>.</td></tr>
+      <tr><td>Date despre fani</td><td>Festival &amp; artiști</td><td>Statistici agregate despre ce artiști sunt vânați și unde, utile la booking și în campaniile de marketing.</td></tr>
+    </table>
+    <p style="margin-top:2mm">Leaderboard-ul, streak-urile, Friends Radar și catalogul îi aduc pe jucători înapoi și între festivaluri, deci fiecare sursă de venit are o audiență constantă.</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">09</span>Prototipul și tehnologia</h2>
+    <p>Prototipul rulează nativ pe Android și e configurat pentru sala de la Romexpo. Fluxul funcționează cap-coadă:</p>
+    <div class="flow"><span>Radar</span><em>→</em><span>Camera AR</span><em>→</em><span>Silueta lui Travis</span><em>→</em><span>Quiz în 3 etape</span><em>→</em><span>Reveal</span><em>→</em><span>Catalog</span></div>
+    <p style="margin-top:2mm"><b>Unity</b> cu <b>AR Foundation</b> și <b>ARCore</b>. Prin <b>Cloud Anchors</b>, organizatorul scanează scena o singură dată, iar artistul apare pe orice telefon în același loc. Un artist nou se adaugă din fișiere de date, fără cod nou.</p>
+  </section>
+
+  <div class="closing">
+    <p>BeachPleaseGO îi transformă pe fani din spectatori pasivi în <b>vânători de experiențe</b>, generează <b>hype viral</b> pe TikTok și deschide un <b>canal nou de monetizare</b> pentru festivaluri și artiști.</p>
+  </div>
+  <span class="pagenum">3</span>
+</section>
+
+</body>
+</html>
