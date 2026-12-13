@@ -78,3 +78,10 @@ crashlytics-build.properties
 
 # Ignore '.utmp' folder (generated in the root of the project post-builds).
 /.utmp/*
+
+# Ignore Unity build backup, Burst debug info, recovery scenes, and .slnx files
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+*.slnx
+/Assets/_Recovery/
+/Assets/_Recovery.meta

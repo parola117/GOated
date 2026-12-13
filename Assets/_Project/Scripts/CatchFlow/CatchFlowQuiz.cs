@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using BeachPleaseGo.Core;
+using BeachPleaseGo.Hunt;
 using BeachPleaseGo.Progression;
 using BeachPleaseGo.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace BeachPleaseGo.Gameplay
@@ -34,13 +36,14 @@ public class CatchFlowQuiz : MonoBehaviour
 
     static CatchFlowQuiz instance;
 
-    static readonly Color BackgroundColor = new Color(0.04f, 0.05f, 0.14f, 0.94f);
-    static readonly Color Accent = UIFactory.Hex("#FF8A00");
-    static readonly Color OptionColor = UIFactory.Hex("#F4F1E8");
-    static readonly Color OptionTextColor = UIFactory.Hex("#1B1B2F");
-    static readonly Color CorrectColor = UIFactory.Hex("#3DDC84");
-    static readonly Color WrongColor = UIFactory.Hex("#FF5A5F");
-    static readonly Color TimerWarningColor = UIFactory.Hex("#FF5A5F");
+    static readonly Color BackgroundColor = BpgTheme.Hex("#070A15", 0.94f);
+    static readonly Color Accent = BpgTheme.BpLime;
+    static readonly Color OptionColor = BpgTheme.Hex("#161D33");
+    static readonly Color OptionBorderColor = BpgTheme.Hex("#33416B");
+    static readonly Color OptionTextColor = BpgTheme.TextPrimary;
+    static readonly Color CorrectColor = BpgTheme.BpLime;
+    static readonly Color WrongColor = BpgTheme.Danger;
+    static readonly Color TimerWarningColor = BpgTheme.Danger;
 
     BalanceData balance;
     CatchFlowConfig config;
@@ -64,13 +67,17 @@ public class CatchFlowQuiz : MonoBehaviour
     readonly List<Button> optionButtons = new List<Button>();
     readonly List<TextMeshProUGUI> optionLabels = new List<TextMeshProUGUI>();
     readonly List<Image> optionImages = new List<Image>();
+    readonly List<Image> optionBorders = new List<Image>();
     TextMeshProUGUI rewardText;
     Button continueButton;
     TextMeshProUGUI continueLabel;
+    BpgArtistRevealOverlay revealOverlay;
 
     int chosenIndex = -1;
     bool acceptingAnswers;
     bool continuePressed;
+    bool goToCatalogueAfterCatch;
+    string lastCaughtArtistId;
 
     // ───────────────────────────── Public API ─────────────────────────────
 
@@ -207,9 +214,26 @@ public class CatchFlowQuiz : MonoBehaviour
     void Finish(Action<bool> onFinished, bool success)
     {
         musicSource.Stop();
+        revealOverlay?.Hide();
+        if (content != null) content.gameObject.SetActive(true);
         canvas.gameObject.SetActive(false);
         running = false;
         onFinished?.Invoke(success);
+
+        if (success && goToCatalogueAfterCatch)
+        {
+            goToCatalogueAfterCatch = false;
+            var appUi = FindAnyObjectByType<BeachPleaseAppUI>();
+            if (appUi != null)
+            {
+                appUi.ShowScreen(BpgScreen.Catalogue);
+            }
+            else
+            {
+                BeachPleaseNavigation.RequestScreen(BpgScreen.Catalogue, lastCaughtArtistId);
+                SceneManager.LoadScene(SceneNames.MainMenu);
+            }
+        }
     }
 
     List<LyricQuestion> PickQuestions(ArtistData artist, int count)
@@ -264,7 +288,10 @@ public class CatchFlowQuiz : MonoBehaviour
             optionButtons[i].gameObject.SetActive(visible);
             if (!visible) continue;
             optionLabels[i].text = options[i];
+            optionLabels[i].color = OptionTextColor;
             optionImages[i].color = OptionColor;
+            if (i < optionBorders.Count && optionBorders[i] != null)
+                optionBorders[i].color = OptionBorderColor;
         }
 
         chosenIndex = -1;
@@ -289,7 +316,13 @@ public class CatchFlowQuiz : MonoBehaviour
         acceptingAnswers = false;
 
         bool ok = chosenIndex == correctIndex;
-        if (correctIndex >= 0) optionImages[correctIndex].color = CorrectColor;
+        if (correctIndex >= 0)
+        {
+            optionImages[correctIndex].color = CorrectColor;
+            optionLabels[correctIndex].color = BpgTheme.TextInverse;
+            if (correctIndex < optionBorders.Count && optionBorders[correctIndex] != null)
+                optionBorders[correctIndex].color = BpgTheme.BpChartreuse;
+        }
 
         if (ok)
         {
@@ -298,9 +331,16 @@ public class CatchFlowQuiz : MonoBehaviour
         }
         else
         {
-            if (chosenIndex >= 0) optionImages[chosenIndex].color = WrongColor;
+            if (chosenIndex >= 0)
+            {
+                optionImages[chosenIndex].color = WrongColor;
+                optionLabels[chosenIndex].color = Color.white;
+                if (chosenIndex < optionBorders.Count && optionBorders[chosenIndex] != null)
+                    optionBorders[chosenIndex].color = WrongColor;
+            }
             Play(sfxWrong);
             Vibrate();
+            StartCoroutine(Shake(content, 0.25f, 14f));
             bool timedOut = chosenIndex < 0;
             if (timedOut) questionText.text += "\n\n<color=#FF5A5F>Timpul a expirat!</color>";
             Cue(timedOut ? "lyric_timeout" : "lyric_wrong");
@@ -324,8 +364,9 @@ public class CatchFlowQuiz : MonoBehaviour
             wait = Mathf.Max(wait, artist.voiceHint.length + 0.3f);
         }
 
-        // The silhouette lights up a little: a sign that we're getting closer.
-        if (artistImage.sprite != null) artistImage.color = new Color(0.25f, 0.25f, 0.3f, 1f);
+        // The silhouette lights up in soft royal purple: a sign that we're getting closer.
+        if (artistImage.sprite != null) artistImage.color = BpgTheme.SubPurpleSoft;
+        StartCoroutine(Pop(nameText.rectTransform));
 
         yield return Wait(wait);
         musicSource.volume = beatVolume;
@@ -335,20 +376,8 @@ public class CatchFlowQuiz : MonoBehaviour
     {
         musicSource.Stop();
         SetQuizVisible(false);
-        stageText.text = StageLabel(2);
         Play(sfxSuccess);
         Vibrate();
-
-        // Reveal: the portrait (or the silhouette) in full color and the name with a "pop" animation.
-        if (artist.portrait != null) artistImage.sprite = artist.portrait;
-        if (artistImage.sprite != null)
-        {
-            artistImage.color = Color.white;
-            artistPlaceholder.gameObject.SetActive(false);
-        }
-        nameText.text = artist.displayName;
-        StartCoroutine(Pop(nameText.rectTransform));
-        StartCoroutine(Shake(content, 0.35f, 18f));
 
         int xp = artist.xpReward > 0 ? artist.xpReward : balance?.rewards?.catchXp ?? 100;
         int coins = artist.coinReward > 0 ? artist.coinReward : balance?.rewards?.catchCoins ?? 50;
@@ -357,13 +386,28 @@ public class CatchFlowQuiz : MonoBehaviour
         GameEvents.RaiseArtistCaught(artist);
         Cue("catch_success");
 
-        float hype = Mathf.Clamp(PlayerProgress.Data.hype, PlayerProgress.MinHype, PlayerProgress.MaxHype);
-        questionText.text = "L-ai prins!";
-        rewardText.text = $"+{added.x} XP     +{added.y} Beach Coins" +
-                          (hype > 1.01f ? $"\n<size=70%>Hype x{hype:0.0}</size>" : "");
-        rewardText.gameObject.SetActive(true);
+        // Seamless victory transition directly into Screen 04 (Collectible Artist Revealed Card + FE!N equalizer!)
+        lastCaughtArtistId = artist.id;
+        goToCatalogueAfterCatch = false;
+        continuePressed = false;
+        content.gameObject.SetActive(false);
 
-        yield return WaitForContinue("Continuă");
+        var profile = BpgArtistProfile.FromArtistData(artist, added.x);
+        revealOverlay.Show(
+            profile,
+            onCollect: () =>
+            {
+                goToCatalogueAfterCatch = true;
+                continuePressed = true;
+            },
+            onKeepExploring: () =>
+            {
+                goToCatalogueAfterCatch = false;
+                continuePressed = true;
+            });
+
+        while (!continuePressed) yield return null;
+        revealOverlay.Hide();
     }
 
     IEnumerator ShowFail()
@@ -391,6 +435,10 @@ public class CatchFlowQuiz : MonoBehaviour
 
     void ShowIntro(ArtistData artist)
     {
+        goToCatalogueAfterCatch = false;
+        revealOverlay?.Hide();
+        if (content != null) content.gameObject.SetActive(true);
+
         nameText.text = "???";
         nameText.rectTransform.localScale = Vector3.one;
         rewardText.gameObject.SetActive(false);
@@ -398,11 +446,29 @@ public class CatchFlowQuiz : MonoBehaviour
         stageText.text = StageLabel(0);
         questionText.text = artist.isSecret ? "Un artist secret! Arată că ești fan adevărat." : "Arată că-i știi piesele!";
 
-        // Silhouette: the silhouette sprite or, if it's missing, the portrait colored black.
-        artistImage.sprite = artist.silhouette != null ? artist.silhouette : artist.portrait;
-        bool hasSprite = artistImage.sprite != null;
-        artistImage.color = hasSprite ? (artist.silhouette != null ? Color.white : Color.black) : Color.clear;
-        artistPlaceholder.gameObject.SetActive(!hasSprite);
+        // Silhouette: custom silhouette sprite -> darkened portrait -> Figma mystery silhouette icon.
+        var fallbackSil = BpgSprites.LoadFigma("Icon_Silhouette");
+        if (artist.silhouette != null)
+        {
+            artistImage.sprite = artist.silhouette;
+            artistImage.color = Color.white;
+        }
+        else if (artist.portrait != null)
+        {
+            artistImage.sprite = artist.portrait;
+            artistImage.color = BpgTheme.Hex("#0A0D18");
+        }
+        else if (fallbackSil != null)
+        {
+            artistImage.sprite = fallbackSil;
+            artistImage.color = Color.white;
+        }
+        else
+        {
+            artistImage.sprite = null;
+            artistImage.color = Color.clear;
+        }
+        artistPlaceholder.gameObject.SetActive(artistImage.sprite == null);
 
         SetQuizVisible(false);
     }
@@ -416,16 +482,16 @@ public class CatchFlowQuiz : MonoBehaviour
     void SetTimer(float fraction, bool warning)
     {
         timerFill.anchorMax = new Vector2(fraction, 1f);
-        timerFillImage.color = warning ? TimerWarningColor : Accent;
+        timerFillImage.color = warning ? TimerWarningColor : BpgTheme.BpChartreuse;
     }
 
     string StageLabel(int stage)
     {
         switch (stage)
         {
-            case 0: return "Etapa 1/3 · Silueta";
-            case 1: return "Etapa 2/3 · Vocea";
-            default: return "Etapa 3/3 · Numele";
+            case 0: return "ETAPA 1/3 · SILUETA";
+            case 1: return "ETAPA 2/3 · VOCEA";
+            default: return "ETAPA 3/3 · NUMELE";
         }
     }
 
@@ -433,65 +499,98 @@ public class CatchFlowQuiz : MonoBehaviour
 
     void BuildUI()
     {
-        canvas = UIFactory.CreateCanvas("CatchFlow_Canvas", 100, transform);
+        canvas = BpgUiKit.CreatePortraitCanvas("CatchFlow_Canvas", 100, transform);
 
         var background = UIFactory.CreateImage("Background", canvas.transform, BackgroundColor);
         UIFactory.Stretch(background.rectTransform);
 
-        content = UIFactory.CreateRect("Content", canvas.transform);
-        UIFactory.Stretch(content, 60, 60, 110, 80);
+        var safeRoot = BpgUiKit.CreateSafeAreaRoot(canvas.transform);
+
+        content = UIFactory.CreateRect("Content", safeRoot);
+        UIFactory.Stretch(content, BpgTheme.Px(20), BpgTheme.Px(20), BpgTheme.Px(18), BpgTheme.Px(22));
         var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 20;
+        layout.spacing = BpgTheme.Px(14);
         layout.childAlignment = TextAnchor.UpperCenter;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
 
-        stageText = UIFactory.CreateText("Stage", content, "", 40, Accent);
-        UIFactory.SetHeight(stageText, 60);
+        // Top Stage Pill
+        var stageRow = UIFactory.CreateRect("StageRow", content);
+        var srHlg = stageRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+        srHlg.childAlignment = TextAnchor.MiddleCenter;
+        srHlg.childControlWidth = true;
+        srHlg.childControlHeight = true;
+        srHlg.childForceExpandWidth = false;
+        srHlg.childForceExpandHeight = false;
+        var stagePill = BpgUiKit.CreateBadgePill("StagePill", stageRow, "ETAPA 1/3 · SILUETA", BpgTheme.SubPurpleSoft,
+            BpgTheme.WithAlpha(BpgTheme.SubPurple, 0.2f), true, 10.5f, 14f, 6f);
+        stageText = stagePill.GetComponentInChildren<TextMeshProUGUI>();
 
-        var frame = UIFactory.CreateImage("ArtistFrame", content, new Color(1f, 1f, 1f, 0.06f));
-        UIFactory.SetHeight(frame, 420);
+        // Rounded Artist Silhouette Card
+        var frame = BpgUiKit.CreateRoundedBox("ArtistFrame", content, BpgTheme.SubPurpleDark, 24, BpgTheme.BorderPurple, 1.4f, false);
+        BpgUiKit.SetPreferredSize(frame.rectTransform, -1f, BpgTheme.Px(180));
         artistImage = UIFactory.CreateImage("Artist", frame.transform, Color.clear);
         artistImage.preserveAspect = true;
         artistImage.raycastTarget = false;
-        UIFactory.Stretch(artistImage.rectTransform, 20, 20, 20, 20);
-        artistPlaceholder = UIFactory.CreateText("Placeholder", frame.transform, "?", 260, new Color(1f, 1f, 1f, 0.35f));
+        UIFactory.Stretch(artistImage.rectTransform, BpgTheme.Px(22), BpgTheme.Px(22), BpgTheme.Px(22), BpgTheme.Px(22));
+        artistPlaceholder = BpgUiKit.CreateLabel("Placeholder", frame.transform, "?", 76f, BpgTheme.WithAlpha(BpgTheme.SubPurpleSoft, 0.55f), true, TextAlignmentOptions.Center);
         UIFactory.Stretch(artistPlaceholder.rectTransform);
 
-        nameText = UIFactory.CreateText("Name", content, "???", 90, Color.white);
-        nameText.fontStyle = FontStyles.Bold;
-        UIFactory.SetHeight(nameText, 120);
+        // Mystery Name Heading
+        nameText = BpgUiKit.CreateLabel("Name", content, "???", 30f, BpgTheme.TextPrimary, true, TextAlignmentOptions.Center, 1.2f);
+        BpgUiKit.SetPreferredSize(nameText.rectTransform, -1f, BpgTheme.Px(40));
 
-        var timerBackground = UIFactory.CreateImage("TimerBar", content, new Color(1f, 1f, 1f, 0.15f));
-        UIFactory.SetHeight(timerBackground, 22);
-        timerBar = timerBackground.rectTransform;
-        timerFillImage = UIFactory.CreateImage("Fill", timerBar, Accent);
-        timerFill = timerFillImage.rectTransform;
-        UIFactory.Stretch(timerFill);
+        // Rounded Lime Countdown Bar
+        timerBar = BpgUiKit.CreateProgressBar("TimerBar", content, 8f, 1f, BpgTheme.BpChartreuse, BpgTheme.BpChartreuse, "quiz_timer", out timerFill);
+        timerFillImage = timerFill.GetComponent<Image>();
 
-        questionText = UIFactory.CreateText("Question", content, "", 50, Color.white);
-        UIFactory.SetHeight(questionText, 260);
+        // Frosted Question Prompt Card
+        var qCard = BpgUiKit.CreateRoundedBox("QuestionCard", content, BpgTheme.SurfaceBase, 20, BpgTheme.BorderSubtle, 1.1f, false);
+        BpgUiKit.SetPreferredSize(qCard.rectTransform, -1f, BpgTheme.Px(116));
+        var qVlg = qCard.gameObject.AddComponent<VerticalLayoutGroup>();
+        qVlg.padding = new RectOffset(
+            Mathf.RoundToInt(BpgTheme.Px(16)), Mathf.RoundToInt(BpgTheme.Px(16)),
+            Mathf.RoundToInt(BpgTheme.Px(14)), Mathf.RoundToInt(BpgTheme.Px(14)));
+        qVlg.childAlignment = TextAnchor.MiddleCenter;
+        qVlg.childControlWidth = true;
+        qVlg.childControlHeight = true;
+        qVlg.childForceExpandWidth = true;
+        qVlg.childForceExpandHeight = true;
 
+        questionText = BpgUiKit.CreateLabel("Question", qCard.transform, "", 16.5f, BpgTheme.TextPrimary, false, TextAlignmentOptions.Center, 0f, true);
+        questionText.lineSpacing = 8f;
+
+        // 4 Rounded Answer Option Buttons
+        optionButtons.Clear();
+        optionLabels.Clear();
+        optionImages.Clear();
+        optionBorders.Clear();
         for (int i = 0; i < 4; i++)
         {
             int index = i;
-            var button = UIFactory.CreateButton($"Option{i + 1}", content, "", OptionColor, OptionTextColor, 44,
-                () => { if (acceptingAnswers) chosenIndex = index; }, out var label, out var image);
-            UIFactory.SetHeight(button, 110);
+            var button = BpgUiKit.CreatePillButton(
+                $"Option{i + 1}", content, "", 54f,
+                OptionColor, OptionTextColor, OptionBorderColor,
+                () => { if (acceptingAnswers) chosenIndex = index; },
+                out var label, out var image, 15f, true);
             optionButtons.Add(button);
             optionLabels.Add(label);
             optionImages.Add(image);
+            optionBorders.Add(image.transform.Find("Border")?.GetComponent<Image>());
         }
 
-        rewardText = UIFactory.CreateText("Rewards", content, "", 56, Accent);
-        rewardText.fontStyle = FontStyles.Bold;
-        UIFactory.SetHeight(rewardText, 160);
+        rewardText = BpgUiKit.CreateLabel("Rewards", content, "", 18f, Accent, true, TextAlignmentOptions.Center, 0f, true);
+        BpgUiKit.SetPreferredSize(rewardText.rectTransform, -1f, BpgTheme.Px(54));
 
-        continueButton = UIFactory.CreateButton("Continue", content, "Continuă", Accent, Color.white, 50,
-            () => continuePressed = true, out continueLabel, out _);
-        UIFactory.SetHeight(continueButton, 130);
+        continueButton = BpgUiKit.CreatePillButton(
+            "Continue", content, "Continuă", 52f,
+            Accent, BpgTheme.TextInverse, null,
+            () => continuePressed = true, out continueLabel, out _, 15f, true);
+
+        // Screen 04 Collectible Artist Reveal Overlay (shown automatically on quiz victory!)
+        revealOverlay = new BpgArtistRevealOverlay(safeRoot);
     }
 
     // ───────────────────────────── Helpers ─────────────────────────────

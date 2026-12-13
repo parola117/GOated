@@ -48,7 +48,7 @@ namespace BeachPleaseGo.Gameplay
         {
             string title = string.IsNullOrWhiteSpace(question) ? "" : question;
             if (!IsLyric) return title;
-            string line = $"{before} <color=#FFB347>_____</color> {after}".Trim();
+            string line = $"{before} <color=#BAF13C>_____</color> {after}".Trim();
             return string.IsNullOrEmpty(title) ? $"<b>{line}</b>" : $"{title}\n\n<b>{line}</b>";
         }
     }

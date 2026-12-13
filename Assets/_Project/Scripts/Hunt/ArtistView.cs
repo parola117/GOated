@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using BeachPleaseGo.Core;
 using BeachPleaseGo.Progression;
 using TMPro;
@@ -13,8 +14,10 @@ using UnityEngine.Playables;
 namespace BeachPleaseGo.Hunt
 {
     /// <summary>
-    /// An artist standing in AR: the 3D model if ArtistData has one (scaled to size, feet on the floor,
-    /// idle animation looping), otherwise a placeholder capsule (~1.8 m) with the name floating above it.
+    /// An artist standing in AR:
+    /// - Before being caught in Hunt mode: pure black unlit silhouette, frozen pose, labeled "???".
+    /// - After answering all quiz questions correctly: restores original full-color textures, resumes idle animation,
+    ///   and shows the artist's real name.
     /// </summary>
     public class ArtistView : MonoBehaviour
     {
@@ -23,17 +26,31 @@ namespace BeachPleaseGo.Hunt
         public ArtistData Artist { get; private set; }
         public string SpotId { get; private set; }
 
+        private static Material _sharedSilhouetteMaterial;
+
+        private bool _previewFullColor;
         private Transform _visual;
         private Renderer _placeholderRenderer;
         private TextMeshPro _label;
         private Vector3 _visualBasePosition;
+
+        private readonly List<(Renderer renderer, Material[] originals)> _modelRenderers =
+            new List<(Renderer, Material[])>();
+
+        private Animation _legacyAnimation;
+        private Animator _animator;
 
         // Mecanim playback without an Animator Controller (used when the clip is set in ArtistData.idleAnimation).
         private PlayableGraph _graph;
         private AnimationClipPlayable _clipPlayable;
         private float _clipLength;
 
-        public static ArtistView Spawn(ArtistData artist, string spotId, Transform anchor, Vector3 faceTowards)
+        public static ArtistView Spawn(
+            ArtistData artist,
+            string spotId,
+            Transform anchor,
+            Vector3 faceTowards,
+            bool previewFullColor = false)
         {
             var go = new GameObject($"Artist {artist.displayName}");
             go.transform.SetParent(anchor, false);
@@ -50,21 +67,88 @@ namespace BeachPleaseGo.Hunt
             var view = go.AddComponent<ArtistView>();
             view.Artist = artist;
             view.SpotId = spotId;
+            view._previewFullColor = previewFullColor;
             view.Build();
             view.Refresh();
             return view;
         }
 
-        /// <summary>Updates the name/colour after a catch (secret artists show "???" until caught).</summary>
+        private void OnEnable()
+        {
+            GameEvents.ArtistCaught += OnArtistCaught;
+            PlayerProgress.Changed += OnProgressChanged;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.ArtistCaught -= OnArtistCaught;
+            PlayerProgress.Changed -= OnProgressChanged;
+        }
+
+        private void OnArtistCaught(ArtistData caught)
+        {
+            if (Artist != null && caught != null && caught.id == Artist.id)
+            {
+                Refresh();
+            }
+        }
+
+        private void OnProgressChanged()
+        {
+            if (Artist != null && _label != null)
+            {
+                Refresh();
+            }
+        }
+
+        /// <summary>Updates silhouette vs. full-color reveal state, animation, and floating name.</summary>
         public void Refresh()
         {
-            var hidden = Artist.isSecret && !PlayerProgress.IsCaught(Artist.id);
-            _label.text = hidden ? "???" : Artist.displayName;
+            if (Artist == null)
+            {
+                return;
+            }
+
+            var locked = !_previewFullColor && !PlayerProgress.IsCaught(Artist.id);
+            if (_label != null)
+            {
+                _label.text = locked ? "???" : Artist.displayName;
+            }
+
+            if (_modelRenderers.Count > 0)
+            {
+                var silhouetteMat = locked ? GetSilhouetteMaterial() : null;
+                foreach (var entry in _modelRenderers)
+                {
+                    if (entry.renderer == null)
+                    {
+                        continue;
+                    }
+
+                    if (locked)
+                    {
+                        var count = Mathf.Max(1, entry.originals.Length);
+                        var blackMats = new Material[count];
+                        for (var i = 0; i < count; i++)
+                        {
+                            blackMats[i] = silhouetteMat ?? CreateFallbackBlackMaterial(entry.originals[Mathf.Min(i, entry.originals.Length - 1)]);
+                        }
+
+                        entry.renderer.sharedMaterials = blackMats;
+                    }
+                    else
+                    {
+                        entry.renderer.sharedMaterials = entry.originals;
+                    }
+                }
+            }
 
             if (_placeholderRenderer != null)
             {
-                _placeholderRenderer.material.color = hidden ? new Color(0.08f, 0.08f, 0.08f) : Artist.placeholderColor;
+                _placeholderRenderer.material.color = locked ? new Color(0.02f, 0.02f, 0.025f) : Artist.placeholderColor;
             }
+
+            SetAnimationPaused(locked);
         }
 
         public void Celebrate() => StartCoroutine(Punch());
@@ -79,6 +163,7 @@ namespace BeachPleaseGo.Hunt
                 _visual.localPosition = Vector3.zero;
                 _visual.localRotation = Quaternion.Euler(0f, Artist.modelYawOffset, 0f);
                 FitModel(_visual, height);
+                CacheModelRenderers(_visual);
                 PlayIdleAnimation(_visual);
 
                 // One collider on the root so the whole body is tappable.
@@ -113,6 +198,104 @@ namespace BeachPleaseGo.Hunt
             _label.outlineColor = Color.black;
             _label.outlineWidth = 0.2f;
             _label.rectTransform.sizeDelta = new Vector2(4f, 1f);
+        }
+
+        private void CacheModelRenderers(Transform model)
+        {
+            _modelRenderers.Clear();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null)
+                {
+                    continue;
+                }
+
+                var mats = r.sharedMaterials;
+                var copy = new Material[mats.Length];
+                for (var i = 0; i < mats.Length; i++)
+                {
+                    copy[i] = mats[i];
+                }
+
+                _modelRenderers.Add((r, copy));
+            }
+        }
+
+        private static Material GetSilhouetteMaterial()
+        {
+            if (_sharedSilhouetteMaterial != null)
+            {
+                return _sharedSilhouetteMaterial;
+            }
+
+            // Prefer shipped Resources material so URP/Unlit is never stripped in Android builds.
+            var shipped = Resources.Load<Material>("Materials/BPG_SilhouetteBlack");
+            if (shipped != null)
+            {
+                _sharedSilhouetteMaterial = shipped;
+                return _sharedSilhouetteMaterial;
+            }
+
+            var shader = Shader.Find("Universal Render Pipeline/Unlit")
+                         ?? Shader.Find("Unlit/Color")
+                         ?? Shader.Find("Sprites/Default");
+            if (shader != null)
+            {
+                var mat = new Material(shader) { name = "BPG_SilhouetteBlack_Runtime" };
+                var black = new Color(0.015f, 0.015f, 0.02f, 1f);
+                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", black);
+                if (mat.HasProperty("_Color")) mat.SetColor("_Color", black);
+                mat.color = black;
+                _sharedSilhouetteMaterial = mat;
+            }
+
+            return _sharedSilhouetteMaterial;
+        }
+
+        private static Material CreateFallbackBlackMaterial(Material source)
+        {
+            if (source == null)
+            {
+                return null;
+            }
+
+            var mat = new Material(source) { name = "BPG_SilhouetteFallback" };
+            var black = new Color(0.015f, 0.015f, 0.02f, 1f);
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", null);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", null);
+            if (mat.HasProperty("_EmissionMap")) mat.SetTexture("_EmissionMap", null);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", black);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", black);
+            if (mat.HasProperty("_EmissionColor")) mat.SetColor("_EmissionColor", Color.black);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0f);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 0f);
+            return mat;
+        }
+
+        private void SetAnimationPaused(bool paused)
+        {
+            if (_legacyAnimation != null)
+            {
+                foreach (AnimationState state in _legacyAnimation)
+                {
+                    state.speed = paused ? 0f : 1f;
+                }
+
+                if (!paused && !_legacyAnimation.isPlaying)
+                {
+                    _legacyAnimation.Play();
+                }
+            }
+
+            if (_animator != null)
+            {
+                _animator.speed = paused ? 0f : 1f;
+            }
+
+            if (_graph.IsValid() && _clipPlayable.IsValid())
+            {
+                _clipPlayable.SetSpeed(paused ? 0.0 : 1.0);
+            }
         }
 
         /// <summary>
@@ -150,6 +333,7 @@ namespace BeachPleaseGo.Hunt
             var legacy = model.GetComponentInChildren<Animation>();
             if (legacy != null)
             {
+                _legacyAnimation = legacy;
                 AnimationClip clip = null;
                 if (Artist.idleAnimation != null && Artist.idleAnimation.legacy)
                 {
@@ -187,15 +371,21 @@ namespace BeachPleaseGo.Hunt
                 return;
             }
 
+            var animator = model.GetComponentInChildren<Animator>();
+            if (animator != null)
+            {
+                _animator = animator;
+            }
+
             if (Artist.idleAnimation == null || Artist.idleAnimation.legacy)
             {
                 return;
             }
 
-            var animator = model.GetComponentInChildren<Animator>();
             if (animator == null)
             {
                 animator = model.gameObject.AddComponent<Animator>();
+                _animator = animator;
             }
 
             if (animator.runtimeAnimatorController != null)
@@ -245,9 +435,9 @@ namespace BeachPleaseGo.Hunt
                 _label.transform.rotation = Quaternion.LookRotation(_label.transform.position - cam.transform.position);
             }
 
-            if (_placeholderRenderer != null)
+            if (_placeholderRenderer != null && (_previewFullColor || PlayerProgress.IsCaught(Artist.id)))
             {
-                // Small idle "bounce" so the placeholder looks alive.
+                // Small idle "bounce" so the placeholder looks alive once revealed.
                 _visual.localPosition = _visualBasePosition + Vector3.up * (Mathf.Sin(Time.time * 2f) * 0.04f);
             }
         }

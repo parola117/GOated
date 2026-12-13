@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BeachPleaseGo.Core.ArtistData
   id: travis_scott
   displayName: Travis Scott
-  isSecret: 0
+  isSecret: 1
   silhouette: {fileID: 0}
   portrait: {fileID: 0}
   autograph: {fileID: 0}

@@ -168,7 +168,7 @@ namespace BeachPleaseGo.EditorTools
             camGo.tag = "MainCamera";
             var cam = camGo.GetComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.05f, 0.1f, 0.25f);
+            cam.backgroundColor = new Color(0.043f, 0.055f, 0.102f);
 
             new GameObject("Main Menu", typeof(MainMenuController));
             EditorSceneManager.SaveScene(scene, ScenePath(SceneNames.MainMenu));
